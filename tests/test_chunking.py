@@ -18,3 +18,11 @@ def test_long_text_splits_into_multiple_chunks():
 
 def test_empty_text_returns_no_chunks():
     assert split_into_chunks("   \n  ", "简历") == []
+
+
+def test_oversized_single_sentence_splits_into_multiple_chunks():
+    # A single sentence of 600+ chars with no sentence-ending punctuation
+    text = "A" * 650
+    chunks = split_into_chunks(text, source="test")
+    assert len(chunks) > 1
+    assert all(len(c["text"]) <= 500 for c in chunks)

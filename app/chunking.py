@@ -20,6 +20,10 @@ def split_into_chunks(text: str, source: str, max_chars: int = 500) -> list[dict
         else:
             if current:
                 chunks.append({"source": source, "text": current})
+                current = ""
+            while len(sent) > max_chars:
+                chunks.append({"source": source, "text": sent[:max_chars]})
+                sent = sent[max_chars:]
             current = sent
     if current:
         chunks.append({"source": source, "text": current})
