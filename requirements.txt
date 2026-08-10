@@ -1,0 +1,10 @@
+fastapi>=0.110
+uvicorn>=0.29
+openai>=1.30
+python-dotenv>=1.0
+pdfplumber>=0.11
+python-docx>=1.1
+requests>=2.31
+html2text>=2020.1.16
+httpx>=0.27
+pytest>=8.0

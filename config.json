@@ -1,0 +1,12 @@
+{
+  "persona": {
+    "name": "你的名字",
+    "tagline": "一句话介绍自己"
+  },
+  "contact": {
+    "wechat": "你的微信号",
+    "email": "",
+    "phone": ""
+  },
+  "links": []
+}
