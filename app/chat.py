@@ -1,6 +1,6 @@
 """聊天引擎：组装提示词、编排检索与 DeepSeek 调用。"""
 from app import llm
-from app.retrieve import build_index, retrieve  # noqa: F401 (build_index 供外部使用)
+from app.retrieve import retrieve
 
 
 def build_system_prompt(persona: dict, contact: dict, links: list[str]) -> str:
@@ -8,7 +8,7 @@ def build_system_prompt(persona: dict, contact: dict, links: list[str]) -> str:
     name = persona.get("name", "我")
     tagline = persona.get("tagline", "")
     contact_parts = [f"{k}: {v}" for k, v in contact.items() if v]
-    contact_line = "；".join(contact_parts) if contact_parts else "（联系本人方式见下方）"
+    contact_line = "；".join(contact_parts) if contact_parts else "（暂无对外联系方式）"
     links_line = "、".join(links) if links else ""
     lines = [
         f"你是 {name} 的数字分身，用第一人称说话。",
