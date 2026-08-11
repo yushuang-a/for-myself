@@ -1,5 +1,4 @@
 """FastAPI 后端：静态页面 + /api/chat + /api/config。"""
-from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
@@ -13,6 +12,7 @@ from app.retrieve import build_index
 
 STATIC_DIR = config.ROOT_DIR / "static"
 KNOWLEDGE_DIR = config.ROOT_DIR / "knowledge"
+MAX_SESSIONS = 100
 
 app = FastAPI(title="个人介绍聊天 Agent")
 
@@ -65,6 +65,9 @@ def api_chat(req: ChatRequest) -> dict:
     history.append({"role": "assistant", "content": reply})
     if len(history) > 20:
         del _sessions[req.session_id][:-20]
+    # Evict oldest session when over capacity
+    while len(_sessions) > MAX_SESSIONS:
+        _sessions.pop(next(iter(_sessions)))
     return {"reply": reply}
 
 

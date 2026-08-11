@@ -78,6 +78,17 @@ def ingest_links(links: list[str], knowledge_dir: Path) -> int:
     return written
 
 
+def clear_knowledge_dir(knowledge_dir: Path) -> int:
+    """Remove all *.md files from knowledge_dir. Returns count removed."""
+    if not knowledge_dir.exists():
+        return 0
+    removed = 0
+    for md in knowledge_dir.glob("*.md"):
+        md.unlink()
+        removed += 1
+    return removed
+
+
 def main() -> None:
     root = config.ROOT_DIR
     cfg = config.load_config()
@@ -85,6 +96,9 @@ def main() -> None:
     materials = root / "materials"
     knowledge = root / "knowledge"
     materials.mkdir(exist_ok=True)
+    cleared = clear_knowledge_dir(knowledge)
+    if cleared:
+        print(f"已清理 {cleared} 个旧知识文件")
     n1 = process_materials(materials, knowledge, api_keys)
     n2 = ingest_links(cfg.get("links", []), knowledge) if cfg.get("links") else 0
     print(f"完成: 素材 {n1} 项, 链接 {n2} 项")

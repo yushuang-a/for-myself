@@ -1,3 +1,5 @@
+import openai
+
 from app import llm
 
 
@@ -48,3 +50,28 @@ def test_chat_completion_raises_without_key(monkeypatch):
         assert False, "should have raised"
     except RuntimeError as e:
         assert "DEEPSEEK_API_KEY" in str(e)
+
+
+def test_chat_completion_retries_on_transient_error(monkeypatch):
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "sk-test")
+    call_count = [0]
+
+    class _RetryCompletions:
+        def create(self, **kwargs):
+            call_count[0] += 1
+            if call_count[0] == 1:
+                raise openai.APITimeoutError("timeout")
+            class Resp:
+                class Choice:
+                    message = type("M", (), {"content": "success after retry"})()
+                choices = [Choice]
+            return Resp
+
+    class _RetryClient:
+        def __init__(self, api_key=None, base_url=None):
+            self.chat = type("C", (), {"completions": _RetryCompletions()})()
+
+    monkeypatch.setattr(llm, "OpenAI", _RetryClient)
+    result = llm.chat_completion([{"role": "user", "content": "hello"}])
+    assert result == "success after retry"
+    assert call_count[0] == 2

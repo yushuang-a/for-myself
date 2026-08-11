@@ -44,3 +44,17 @@ def test_ingest_links_writes_files(tmp_path, monkeypatch):
     assert ingest.ingest_links(["https://example.com"], tmp_path) == 1
     assert (tmp_path / "link_0.md").exists()
     assert "hello world" in (tmp_path / "link_0.md").read_text(encoding="utf-8")
+
+
+def test_clear_knowledge_dir_removes_md_files(tmp_path):
+    knowledge = tmp_path / "knowledge"
+    knowledge.mkdir()
+    (knowledge / "a.md").write_text("content a", encoding="utf-8")
+    (knowledge / "b.md").write_text("content b", encoding="utf-8")
+    # Also create a non-md file to confirm it is left alone
+    (knowledge / "notes.txt").write_text("other", encoding="utf-8")
+    removed = ingest.clear_knowledge_dir(knowledge)
+    assert removed == 2
+    assert not (knowledge / "a.md").exists()
+    assert not (knowledge / "b.md").exists()
+    assert (knowledge / "notes.txt").exists()

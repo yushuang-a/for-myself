@@ -46,3 +46,19 @@ def test_api_chat_keeps_history(monkeypatch, tmp_path):
     client.post("/api/chat", json={"session_id": "s2", "message": "你好"})
     client.post("/api/chat", json={"session_id": "s2", "message": "你叫什么"})
     assert seen[-1].count("user") == 2  # 第二轮携带历史
+
+
+def test_api_chat_evicts_oldest_session_when_over_max(monkeypatch, tmp_path):
+    main._sessions.clear()
+    monkeypatch.setattr(main, "MAX_SESSIONS", 3)
+    monkeypatch.setattr(main, "KNOWLEDGE_DIR", tmp_path)
+    monkeypatch.setattr(main, "_index", None)
+    monkeypatch.setattr("app.chat.llm.chat_completion", lambda msgs: "ok")
+    client = TestClient(main.app)
+    # Create 4 sessions
+    for i in range(4):
+        client.post("/api/chat", json={"session_id": f"s{i}", "message": "hi"})
+    # Oldest session s0 should be evicted
+    assert "s0" not in main._sessions
+    assert len(main._sessions) <= main.MAX_SESSIONS
+    main._sessions.clear()
