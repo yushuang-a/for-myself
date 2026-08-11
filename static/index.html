@@ -1,5 +1,27 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><title>个人介绍</title></head>
-<body><h1>建设中</h1></body>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>个人介绍</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="card">
+    <div class="avatar" id="avatar">👤</div>
+    <h1 id="name">…</h1>
+    <p class="tagline" id="tagline">…</p>
+    <p class="contact" id="contact"></p>
+  </header>
+
+  <main class="chat">
+    <div id="chat-box" class="chat-box"></div>
+    <form id="chat-form" class="chat-form">
+      <input id="chat-input" type="text" placeholder="问我关于 TA 的任何问题…" autocomplete="off">
+      <button type="submit">发送</button>
+    </form>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
 </html>
