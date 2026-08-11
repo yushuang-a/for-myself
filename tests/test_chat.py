@@ -38,3 +38,20 @@ def test_chat_returns_reply(monkeypatch):
     cfg = {"persona": PERSONA, "contact": CONTACT, "links": []}
     reply = chat("你是做什么的", [], index, cfg)
     assert "后端" in reply
+
+
+def test_build_messages_skips_knowledge_when_retrieved_empty():
+    messages = build_messages("sys", [], "你好", [])
+    assert len(messages) == 2
+    assert messages[0] == {"role": "system", "content": "sys"}
+    assert messages[-1] == {"role": "user", "content": "你好"}
+
+
+def test_build_messages_truncates_history_to_last_20():
+    history = [{"role": "user", "content": f"msg{i}"} for i in range(25)]
+    messages = build_messages("sys", history, "最新问题", [])
+    assert len(messages) >= 20
+    history_in_messages = [m for m in messages if m.get("content", "").startswith("msg")]
+    assert len(history_in_messages) == 20
+    assert history_in_messages[0]["content"] == "msg5"
+    assert history_in_messages[-1]["content"] == "msg24"
