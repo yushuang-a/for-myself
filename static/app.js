@@ -14,6 +14,7 @@ function addMessage(role, text) {
 async function init() {
   try {
     const resp = await fetch('/api/config');
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     const cfg = await resp.json();
     document.getElementById('name').textContent = cfg.name || '未命名';
     document.getElementById('tagline').textContent = cfg.tagline || '';
@@ -44,6 +45,7 @@ form.addEventListener('submit', async (e) => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ session_id: sessionId, message: text }),
     });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     const data = await resp.json();
     placeholder.textContent = data.reply;
     placeholder.classList.remove('typing');
