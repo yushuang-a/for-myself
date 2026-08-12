@@ -1,12 +1,15 @@
 {
   "persona": {
-    "name": "你的名字",
-    "tagline": "一句话介绍自己"
+    "name": "于双",
+    "tagline": "5 年后端分布式系统开发经验，主导千万级数据处理、微服务架构重构、实时定位系统等项目，正转型 AI 应用开发"
   },
   "contact": {
-    "wechat": "你的微信号",
-    "email": "",
+    "wechat": "18083067290",
+    "email": "2466914546@qq.com",
     "phone": ""
   },
-  "links": []
+  "links": ["https://github.com/yushuang-a/ai-learning"],
+  "rate_limit": {
+    "max_messages_per_minute": 10
+  }
 }

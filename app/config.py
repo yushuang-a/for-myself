@@ -26,3 +26,8 @@ def get_api_keys() -> dict:
         "deepseek": os.environ.get("DEEPSEEK_API_KEY", ""),
         "zhipu": os.environ.get("ZHIPU_API_KEY", ""),
     }
+
+
+def get_rate_limit() -> int:
+    """每分钟每个访客 IP 允许的最大消息数（config.json 可配，默认 10，0 或负数不限流）。"""
+    return int(load_config().get("rate_limit", {}).get("max_messages_per_minute", 10))

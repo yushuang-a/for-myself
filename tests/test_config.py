@@ -26,3 +26,15 @@ def test_get_api_keys_reads_env(monkeypatch):
     monkeypatch.setenv("DEEPSEEK_API_KEY", "sk-ds")
     monkeypatch.setenv("ZHIPU_API_KEY", "sk-zp")
     assert config.get_api_keys() == {"deepseek": "sk-ds", "zhipu": "sk-zp"}
+
+
+def test_get_rate_limit_default_when_missing(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "ROOT_DIR", tmp_path)
+    assert config.get_rate_limit() == 10
+
+
+def test_get_rate_limit_reads_config(tmp_path, monkeypatch):
+    (tmp_path / "config.json").write_text(
+        '{"rate_limit": {"max_messages_per_minute": 3}}', encoding="utf-8")
+    monkeypatch.setattr(config, "ROOT_DIR", tmp_path)
+    assert config.get_rate_limit() == 3

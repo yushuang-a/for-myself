@@ -45,8 +45,12 @@ form.addEventListener('submit', async (e) => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ session_id: sessionId, message: text }),
     });
-    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     const data = await resp.json();
+    if (!resp.ok) {
+      placeholder.textContent = (data && data.reply) ? data.reply : '暂时无法回答，请稍后再试。';
+      placeholder.classList.remove('typing');
+      return;
+    }
     placeholder.textContent = data.reply;
     placeholder.classList.remove('typing');
   } catch (err) {

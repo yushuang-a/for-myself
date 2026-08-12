@@ -62,3 +62,17 @@ def test_api_chat_evicts_oldest_session_when_over_max(monkeypatch, tmp_path):
     assert "s0" not in main._sessions
     assert len(main._sessions) <= main.MAX_SESSIONS
     main._sessions.clear()
+
+
+def test_api_chat_rate_limited(monkeypatch, tmp_path):
+    monkeypatch.setattr(main, "KNOWLEDGE_DIR", tmp_path)
+    monkeypatch.setattr(main, "_index", None)
+    monkeypatch.setattr(main, "_rate", {})
+    monkeypatch.setattr("app.chat.llm.chat_completion", lambda msgs: "ok")
+    monkeypatch.setattr(main.config, "get_rate_limit", lambda: 2)  # 每分钟 2 条
+    client = TestClient(main.app)
+    assert client.post("/api/chat", json={"session_id": "s1", "message": "a"}).status_code == 200
+    assert client.post("/api/chat", json={"session_id": "s1", "message": "b"}).status_code == 200
+    resp = client.post("/api/chat", json={"session_id": "s1", "message": "c"})
+    assert resp.status_code == 429
+    assert "频繁" in resp.json()["reply"]
